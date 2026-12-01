@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ghar Dekho Properties</title>
+<meta name="description" content="Flats, houses, plots and shops for sale and rent.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&display=swap">
+<script>
+/* ===== STEP: Firebase console se apna config yahan paste karein ===== */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC1gbQMeK1mRLQ5L0fH_ARnEusdTp7xGgI",
+  authDomain: "ghar-dekho-cb84a.firebaseapp.com",
+  projectId: "ghar-dekho-cb84a",
+  appId: "1:642110771460:web:db42e538e1738d161b0051"
+};
+</script>
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: compact search band on top, filter row, responsive card grid; admin tools as a sticky bottom bar + modal forms */
+:root{
+  --bg:#F3F6F5; --surface:#FFFFFF; --surface-2:#EAF0EE; --ink:#14232A; --muted:#5A6B70; --line:#D8E1DE;
+  --accent:#1E3A5F; --accent-ink:#FFFFFF; --sale:#9A5B0B; --sale-bg:#FCEFD9; --rent:#0E6B62; --rent-bg:#DDF2EE;
+  --danger:#B42318; --danger-bg:#FDECEA; --shadow:0 1px 2px rgba(20,35,42,.06),0 6px 20px rgba(20,35,42,.06);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --f-body:"Manrope","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1618; --surface:#162125; --surface-2:#1C2A2F; --ink:#E4EDEB; --muted:#93A5A8; --line:#283A3F;
+  --accent:#9CC0EA; --accent-ink:#0E1618; --sale:#F0B657; --sale-bg:#2F2512; --rent:#5DD6C5; --rent-bg:#10302B;
+  --danger:#FF8A80; --danger-bg:#3A1A18; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1618; --surface:#162125; --surface-2:#1C2A2F; --ink:#E4EDEB; --muted:#93A5A8; --line:#283A3F;
+  --accent:#9CC0EA; --accent-ink:#0E1618; --sale:#F0B657; --sale-bg:#2F2512; --rent:#5DD6C5; --rent-bg:#10302B;
+  --danger:#FF8A80; --danger-bg:#3A1A18; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+.num{font-variant-numeric:tabular-nums}
+
+/* top */
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.brand-name{font-family:var(--f-display);font-weight:700;font-size:1.2rem}
+.brand-tag{color:var(--muted);font-size:.82rem}
+.top-contact{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem}
+
+.hero{padding-block:28px 18px}
+.hero h1{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:700;max-width:22ch}
+.hero p{color:var(--muted);margin:.4rem 0 0}
+
+.seg{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:4px;gap:2px;margin-top:18px}
+.seg button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:0}
+.filters input,.filters select{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:.95rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);width:100%}
+@media (max-width:860px){.filters{grid-template-columns:1fr 1fr}.filters .f-search{grid-column:1/-1}}
+
+.result-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px;flex-wrap:wrap}
+.result-bar .count{font-weight:600}
+.result-bar .count span{color:var(--muted);font-weight:500}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding-bottom:40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:left;padding:0}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.off{opacity:.62}
+.ph{position:relative;isolation:isolate;aspect-ratio:4/3;max-width:100%;background:var(--surface-2);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.ph .placeholder svg{width:56px;height:56px;opacity:.55}
+.badges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--ink)}
+.pill.sale{background:var(--sale-bg);color:var(--sale)}
+.pill.rent{background:var(--rent-bg);color:var(--rent)}
+.pill.feat{background:var(--accent);color:var(--accent-ink)}
+.pill.sample{background:var(--surface);color:var(--muted);border:1px dashed var(--line)}
+.pill.status{background:var(--danger-bg);color:var(--danger)}
+.card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.price{font-family:var(--f-display);font-size:1.35rem;font-weight:700}
+.price small{font-size:.8rem;color:var(--muted);font-family:var(--f-body);font-weight:600}
+.c-title{font-weight:600}
+.c-loc{color:var(--muted);font-size:.88rem}
+.facts{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:700}
+.admin-row{display:flex;gap:6px;padding:0 16px 14px;flex-wrap:wrap}
+
+.empty{grid-column:1/-1;text-align:center;padding:50px 16px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
+.empty h3{color:var(--ink);margin-bottom:6px}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:9px;font-weight:600;cursor:pointer;font-size:.88rem;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.small{padding:5px 10px;font-size:.8rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,18,20,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:860px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative;min-width:0}
+.modal.narrow{max-width:620px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.2rem}
+.x{border:0;background:var(--surface-2);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.1rem;flex:none}
+.modal-body{padding:20px}
+
+/* detail */
+.gallery-main{aspect-ratio:16/10;max-width:100%;background:var(--surface-2);border-radius:12px;overflow:hidden;position:relative}
+.gallery-main .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.gallery-main .placeholder svg{width:84px;height:84px;opacity:.5}
+.gallery-main img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.thumbs button{border:2px solid transparent;padding:0;border-radius:8px;overflow:hidden;width:72px;height:54px;flex:none;cursor:pointer;background:var(--surface-2)}
+.thumbs button[aria-current="true"]{border-color:var(--accent)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.d-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:flex-end}
+.d-head .price{font-size:1.8rem}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px}
+.spec div{background:var(--surface);padding:10px 14px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+.spec dt{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.spec dd{margin:2px 0 0;font-weight:700}
+.desc{margin-top:18px;white-space:pre-line;max-width:68ch}
+.contact-box{margin-top:20px;background:var(--surface-2);border-radius:12px;padding:16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.contact-box .phone{font-family:var(--f-display);font-size:1.3rem;font-weight:700;user-select:all}
+.contact-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* forms */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form .full{grid-column:1/-1}
+.form label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:.86rem;min-width:0}
+.form input[type=text],.form input[type=number],.form input[type=tel],.form select,.form textarea{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:500;width:100%}
+.form textarea{min-height:100px;resize:vertical}
+.form .hint{font-weight:500;color:var(--muted);font-size:.78rem}
+.radio-row{display:flex;gap:8px}
+.radio-row label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);padding:8px 14px;border-radius:9px;cursor:pointer}
+.check{flex-direction:row!important;align-items:center}
+.photo-list{display:flex;gap:8px;flex-wrap:wrap}
+.photo-list .pi{position:relative;width:96px;height:72px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.photo-list img{width:100%;height:100%;object-fit:cover}
+.photo-list .pi button{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:.8rem;line-height:1}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.msg{font-size:.85rem;color:var(--muted)}
+.msg.err{color:var(--danger)}
+@media (max-width:560px){.form{grid-template-columns:1fr}}
+
+/* admin bar */
+.adminbar{position:sticky;bottom:0;z-index:40;background:var(--ink);color:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+.adminbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px;flex-wrap:wrap}
+.adminbar .btn{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.25)}
+.adminbar .btn.primary{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.adminbar .state{font-size:.88rem;font-weight:600}
+.adminbar .state em{font-style:normal;opacity:.7;font-weight:500}
+.ab-actions{display:flex;gap:8px;flex-wrap:wrap}
+.manage-btn{display:none}
+.can-edit .manage-btn{display:inline-flex}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+footer .wrap{padding-block:20px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.notice{max-width:640px;margin:60px auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.notice h2{margin-bottom:8px}
+.notice code{background:var(--surface-2);padding:2px 6px;border-radius:6px}
+.loading{grid-column:1/-1;color:var(--muted);padding:40px 0;text-align:center}
+.linkbtn{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;font-size:inherit}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:80;max-width:calc(100% - 32px)}
+</style>
+</head>
+<body>
+<div id="shell">
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
+      <div style="min-width:0"><div class="brand-name" id="brandName">Ghar Dekho Properties</div><div class="brand-tag" id="brandTag"></div></div>
+    </div>
+    <div class="top-contact"><span id="topPhone" class="num"></span></div>
+  </div>
+</header>
+<main>
+  <section class="hero wrap">
+    <h1 id="heroTitle">Find a home to buy or rent</h1>
+    <p id="heroSub">Verified properties listed directly by us. Browse, shortlist and call us to visit.</p>
+    <div class="seg" role="group" aria-label="Sale or rent">
+      <button type="button" data-purpose="all" aria-pressed="true">All</button>
+      <button type="button" data-purpose="sale" aria-pressed="false">For Sale</button>
+      <button type="button" data-purpose="rent" aria-pressed="false">For Rent</button>
+    </div>
+    <div class="filters">
+      <label class="f-search">Search<input id="fSearch" type="text" placeholder="Locality, city or project name"></label>
+      <label>Property type<select id="fType"></select></label>
+      <label>Bedrooms<select id="fBhk"><option value="">Any</option><option value="1">1 BHK</option><option value="2">2 BHK</option><option value="3">3 BHK</option><option value="4">4+ BHK</option></select></label>
+      <label>Budget<select id="fBudget"></select></label>
+      <label>Sort by<select id="fSort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label>
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="result-bar"><div class="count" id="count"></div><button class="btn small" id="resetBtn" type="button">Clear filters</button></div>
+    <div class="grid" id="grid"><div class="loading">Loading properties…</div></div>
+  </section>
+</main>
+<footer><div class="wrap"><span id="footText"></span> · <button class="linkbtn" id="adminLink" type="button">Admin</button></div></footer>
+
+<div class="adminbar" id="adminbar" hidden>
+  <div class="wrap">
+    <div class="state" id="abState">Admin mode <em>— changes go live instantly</em></div>
+    <div class="ab-actions">
+      <button class="btn primary" id="addBtn" type="button">+ Add property</button>
+      <button class="btn" id="settingsBtn" type="button">Business details</button>
+      <button class="btn" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="detailOv" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="modal-head"><h2 id="dTitle"></h2><button class="x" type="button" data-close aria-label="Close">✕</button></div><div class="modal-body" id="dBody"></div></div></div>
+
+<div class="overlay" id="loginOv" hidden><div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="loginTitle" style="max-width:420px">
+  <div class="modal-head"><h2 id="loginTitle">Admin login</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <form class="modal-body" id="lForm" novalidate>
+    <div class="form" style="grid-template-columns:1fr">
+      <label>Email<input type="text" id="lEmail" autocomplete="username" inputmode="email"></label>
+      <label>Password<input type="password" id="lPass" autocomplete="current-password" style="padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg)"></label>
+    </div>
+    <p class="msg err" id="lErr" hidden></p>
+    <div class="form-actions"><button class="btn primary" type="submit" id="lBtn">Log in</button></div>
+  </form>
+</div></div>
+
+<div class="overlay" id="formOv" hidden><div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="modal-head"><h2 id="formTitle">Add property</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <form class="modal-body" id="pForm" novalidate>
+    <div class="form">
+      <div class="full"><div style="font-weight:600;font-size:.86rem;margin-bottom:5px">Listing for</div>
+        <div class="radio-row"><label><input type="radio" name="purpose" id="pSale" value="sale" checked> Sale</label><label><input type="radio" name="purpose" id="pRent" value="rent"> Rent</label></div></div>
+      <label class="full">Title<input type="text" id="pTitle" placeholder="e.g. 2 BHK flat near Vijay Nagar Square"></label>
+      <label>Property type<select id="pType"></select></label>
+      <label>Price (₹)<input type="number" id="pPrice" min="0" placeholder="e.g. 4500000"><span class="hint" id="pPriceHint">Full amount in rupees</span></label>
+      <label>Locality<input type="text" id="pLocality" placeholder="e.g. Vijay Nagar"></label>
+      <label>City<input type="text" id="pCity" placeholder="e.g. Indore"></label>
+      <label>Area (sq ft)<input type="number" id="pArea" min="0"></label>
+      <label>Bedrooms (BHK)<select id="pBeds"><option value="0">Not applicable</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label>Bathrooms<select id="pBaths"><option value="0">Not applicable</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Furnishing<select id="pFurn"><option>Unfurnished</option><option>Semi-furnished</option><option>Fully furnished</option><option>Not applicable</option></select></label>
+      <label>Status<select id="pStatus"><option value="available">Available</option><option value="closed">Sold / Rented out</option></select></label>
+      <label class="check"><input type="checkbox" id="pFeat"> Show as featured</label>
+      <label class="full">Description<textarea id="pDesc" placeholder="Floor, facing, parking, nearby schools and markets…"></textarea></label>
+      <div class="full"><div style="font-weight:600;font-size:.86rem;margin-bottom:6px">Photos</div>
+        <div class="photo-list" id="pPhotos"></div>
+        <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" id="pFile" accept="image/*" multiple><span class="msg" id="pPhotoMsg"></span></div></div>
+    </div>
+    <p class="msg err" id="pErr" hidden></p>
+    <div class="form-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit" id="pSave">Save listing</button></div>
+  </form>
+</div></div>
+
+<div class="overlay" id="setOv" hidden><div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal-head"><h2 id="setTitle">Business details</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <form class="modal-body" id="sForm" novalidate>
+    <div class="form">
+      <label class="full">Business name<input type="text" id="sName"></label>
+      <label class="full">Tagline<input type="text" id="sTag"></label>
+      <label>Phone number<input type="tel" id="sPhone" placeholder="98765 43210"></label>
+      <label>WhatsApp number<input type="tel" id="sWa" placeholder="98765 43210"><span class="hint">10-digit Indian mobile</span></label>
+      <label class="full">Heading on top<input type="text" id="sHero"></label>
+      <label class="full">Office address<input type="text" id="sAddr"></label>
+    </div>
+    <div class="form-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save details</button></div>
+  </form>
+</div></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var TYPES=["Flat / Apartment","Independent House","Villa","Plot","Shop","Office","PG / Room"];
+var BUDGET={sale:[["","Any"],["0-2500000","Under ₹25 Lakh"],["2500000-5000000","₹25–50 Lakh"],["5000000-10000000","₹50 Lakh–1 Cr"],["10000000-","Above ₹1 Cr"]],
+ rent:[["","Any"],["0-10000","Under ₹10,000"],["10000-20000","₹10,000–20,000"],["20000-40000","₹20,000–40,000"],["40000-","Above ₹40,000"]]};
+var DEFAULTS={name:"Ghar Dekho Properties",tagline:"Homes, plots & shops for sale and rent",phone:"",whatsapp:"",hero:"Find a home to buy or rent",address:""};
+var state={settings:Object.assign({},DEFAULTS),listings:[]};
+var f={purpose:"all",q:"",type:"",bhk:"",budget:"",sort:"new"};
+var loaded=false,admin=false,editingId=null,formPhotos=[],newPhotos=[],removedPhotos=[],photoCache={};
+
+/* ---------- config check ---------- */
+var cfg=window.FIREBASE_CONFIG||{};
+if(!window.firebase||!cfg.apiKey||cfg.apiKey.indexOf("PASTE")===0){
+ $("shell").innerHTML='<div class="wrap"><div class="notice"><h2>Firebase setup baaki hai</h2><p>Is file (<code>index.html</code>) ke upar <code>FIREBASE_CONFIG</code> mein apne Firebase project ka config paste karein. Steps ke liye <code>README.md</code> dekhein.</p></div></div>';
+ return}
+firebase.initializeApp(cfg);
+var db=firebase.firestore(),auth=firebase.auth();
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function r2(x){return String(Math.round(x*100)/100)}
+function inr(n){n=Number(n)||0;if(n>=1e7)return "₹"+r2(n/1e7)+" Cr";if(n>=1e5)return "₹"+r2(n/1e5)+" Lakh";return "₹"+n.toLocaleString("en-IN")}
+function priceHTML(l){return l.purpose==="rent"?"₹"+Number(l.price||0).toLocaleString("en-IN")+" <small>/ month</small>":inr(l.price)}
+function priceText(l){return l.purpose==="rent"?"₹"+Number(l.price||0).toLocaleString("en-IN")+" / month":inr(l.price)}
+function digits(s){return String(s||"").replace(/\D/g,"")}
+function waNum(s){var d=digits(s);if(d.length===10)d="91"+d;return d}
+function toast(t){var el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},3200)}
+function icon(type){var p;
+ if(/Plot/.test(type))p='<path d="M3 18l6-10 4 6 3-4 5 8z"/>';
+ else if(/Shop|Office/.test(type))p='<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M10 20v-6h4v6"/>';
+ else if(/Flat|PG/.test(type))p='<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>';
+ else p='<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>';
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+p+'</svg>'}
+
+/* ---------- photos (stored as compressed images in Firestore, free plan friendly) ---------- */
+function getPhoto(id){if(!photoCache[id])photoCache[id]=db.collection("photos").doc(id).get().then(function(d){return d.exists?d.data().data:null}).catch(function(){return null});return photoCache[id]}
+function hydrate(root){(root||document).querySelectorAll("img[data-photo]").forEach(function(img){var id=img.getAttribute("data-photo");img.removeAttribute("data-photo");
+ getPhoto(id).then(function(src){if(src){img.src=src;img.style.visibility="visible"}})})}
+function imgOrPh(l,i){var id=l.photos&&l.photos[i||0];
+ return '<div class="placeholder">'+icon(l.type)+'</div>'+(id?'<img data-photo="'+esc(id)+'" alt="'+esc(l.title)+'" style="position:relative;visibility:hidden">':"")}
+function compress(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file);var im=new Image();
+ im.onload=function(){URL.revokeObjectURL(url);var max=1280,w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));
+  var c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  var q=.75,out=c.toDataURL("image/jpeg",q);while(out.length>700000&&q>.3){q-=.1;out=c.toDataURL("image/jpeg",q)}
+  if(out.length>900000){c.width=Math.round(c.width*.6);c.height=Math.round(c.height*.6);c.getContext("2d").drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",.6)}
+  res(out)};
+ im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("bad image"))};im.src=url})}
+
+/* ---------- header ---------- */
+function renderHeader(){var s=state.settings;
+ $("brandName").textContent=s.name||"Property Listings";$("brandTag").textContent=s.tagline||"";
+ $("heroTitle").textContent=s.hero||"Find a home to buy or rent";
+ $("topPhone").textContent=s.phone?"Call: "+s.phone:"";
+ $("footText").textContent="© "+new Date().getFullYear()+" "+(s.name||"")+(s.address?" · "+s.address:"")+(s.phone?" · "+s.phone:"")+" · Prices and availability may change; call to confirm.";
+ document.title=s.name||"Property Listings"}
+
+function fillSelect(el,opts,val){el.innerHTML=opts.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join("");el.value=val||""}
+function setupFilters(){
+ fillSelect($("fType"),[["","All types"]].concat(TYPES.map(function(t){return [t,t]})),f.type);
+ var b=f.purpose==="rent"?BUDGET.rent:f.purpose==="sale"?BUDGET.sale:[["","Choose Sale or Rent"]];
+ fillSelect($("fBudget"),b,f.budget);$("fBudget").disabled=f.purpose==="all";
+ document.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.purpose===f.purpose))})}
+
+/* ---------- grid ---------- */
+function filtered(){var q=f.q.trim().toLowerCase();var lo=0,hi=Infinity;
+ if(f.budget){var p=f.budget.split("-");lo=Number(p[0])||0;hi=p[1]?Number(p[1]):Infinity}
+ var out=state.listings.filter(function(l){
+  if(f.purpose!=="all"&&l.purpose!==f.purpose)return false;
+  if(f.type&&l.type!==f.type)return false;
+  if(f.bhk){var n=Number(f.bhk);if(n===4?l.beds<4:l.beds!==n)return false}
+  if(f.budget&&(l.price<lo||l.price>=hi))return false;
+  if(q&&((l.title||"")+" "+(l.locality||"")+" "+(l.city||"")+" "+(l.type||"")).toLowerCase().indexOf(q)<0)return false;
+  return true});
+ out.sort(function(a,b){var av=a.status==="closed"?1:0,bv=b.status==="closed"?1:0;if(av!==bv)return av-bv;
+  if(f.sort==="low")return a.price-b.price;if(f.sort==="high")return b.price-a.price;
+  if(!!b.featured!==!!a.featured)return b.featured?1:-1;return (b.created||0)-(a.created||0)});
+ return out}
+
+function card(l){var closed=l.status==="closed";
+ var badges='<span class="pill '+(l.purpose==="rent"?"rent":"sale")+'">'+(l.purpose==="rent"?"For Rent":"For Sale")+'</span>'+
+  (l.featured&&!closed?'<span class="pill feat">Featured</span>':"")+(closed?'<span class="pill status">'+(l.purpose==="rent"?"Rented out":"Sold")+'</span>':"")+(l.sample?'<span class="pill sample">Sample</span>':"");
+ var facts=[];if(l.beds)facts.push("<b>"+l.beds+" BHK</b>");if(l.area)facts.push("<b class=num>"+Number(l.area).toLocaleString("en-IN")+"</b> sq ft");facts.push(esc(l.type));
+ var adminRow=admin?'<div class="admin-row"><button class="btn small" data-act="edit" data-id="'+esc(l.id)+'" type="button">Edit</button><button class="btn small" data-act="toggle" data-id="'+esc(l.id)+'" type="button">'+(closed?"Mark available":(l.purpose==="rent"?"Mark rented":"Mark sold"))+'</button><button class="btn small danger" data-act="del" data-id="'+esc(l.id)+'" type="button">Delete</button></div>':"";
+ return '<article class="card'+(closed?" off":"")+'" tabindex="0" data-open="'+esc(l.id)+'"><div class="ph">'+imgOrPh(l)+'<div class="badges">'+badges+'</div></div>'+
+  '<div class="card-body"><div class="price num">'+priceHTML(l)+'</div><div class="c-title">'+esc(l.title)+'</div><div class="c-loc">'+esc([l.locality,l.city].filter(Boolean).join(", "))+'</div><div class="facts">'+facts.map(function(x){return "<span>"+x+"</span>"}).join("")+'</div></div>'+adminRow+'</article>'}
+
+function renderGrid(){if(!loaded)return;var list=filtered(),total=state.listings.length;
+ $("count").innerHTML=list.length+" "+(list.length===1?"property":"properties")+(list.length!==total?" <span>of "+total+"</span>":"");
+ if(!list.length){$("grid").innerHTML='<div class="empty"><h3>'+(total?"No property matches these filters":"No properties listed yet")+'</h3><p>'+(total?"Try a different budget, type or locality.":(admin?"Use “+ Add property” below to post your first listing.":"New listings will appear here soon."))+'</p>'+(admin&&!total?'<p><button class="btn" id="seedBtn" type="button">Add 3 sample listings to try</button></p>':"")+'</div>';
+  var sb=$("seedBtn");if(sb)sb.onclick=seed;return}
+ $("grid").innerHTML=list.map(card).join("");hydrate($("grid"))}
+function renderAll(){renderHeader();renderGrid();$("adminbar").hidden=!admin;$("adminLink").textContent=admin?"Admin (logged in)":"Admin"}
+
+/* ---------- detail ---------- */
+function openDetail(id){var l=state.listings.find(function(x){return x.id===id});if(!l)return;
+ var s=state.settings,photos=l.photos||[],closed=l.status==="closed";
+ $("dTitle").textContent=l.title;
+ var gal='<div class="gallery-main" id="galMain">'+imgOrPh(l,0)+'</div>';
+ if(photos.length>1)gal+='<div class="thumbs">'+photos.map(function(p,i){return '<button type="button" data-thumb="'+i+'" aria-current="'+(i===0)+'" aria-label="Photo '+(i+1)+'"><img data-photo="'+esc(p)+'" alt="" style="visibility:hidden"></button>'}).join("")+'</div>';
+ var spec=[["Listing for",l.purpose==="rent"?"Rent":"Sale"],["Type",l.type],["Bedrooms",l.beds?l.beds+" BHK":"—"],["Bathrooms",l.baths||"—"],["Area",l.area?Number(l.area).toLocaleString("en-IN")+" sq ft":"—"],["Furnishing",l.furnishing||"—"],["Status",closed?(l.purpose==="rent"?"Rented out":"Sold"):"Available"]];
+ if(l.purpose==="sale"&&l.area&&l.price)spec.push(["Rate","₹"+Math.round(l.price/l.area).toLocaleString("en-IN")+" / sq ft"]);
+ var contact="";
+ if(s.phone||s.whatsapp){var msg=encodeURIComponent("Hi, I am interested in: "+l.title+" ("+priceText(l)+", "+[l.locality,l.city].filter(Boolean).join(", ")+")");
+  contact='<div class="contact-box"><div><div class="msg">Interested? Call us to schedule a visit</div><div class="phone num">'+esc(s.phone||s.whatsapp)+'</div></div><div class="contact-actions">'+
+  (s.phone?'<a class="btn" href="tel:'+esc(digits(s.phone))+'">Call</a>':"")+
+  (s.whatsapp?'<a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/'+esc(waNum(s.whatsapp))+'?text='+msg+'">WhatsApp</a>':"")+'</div></div>'}
+ else if(admin)contact='<div class="contact-box"><div class="msg">Add your phone and WhatsApp number in “Business details” so customers can contact you.</div></div>';
+ $("dBody").innerHTML=gal+'<div class="d-head"><div><div class="price num">'+priceHTML(l)+'</div><div class="c-loc">'+esc([l.locality,l.city].filter(Boolean).join(", "))+'</div></div><div class="badges" style="position:static"><span class="pill '+(l.purpose==="rent"?"rent":"sale")+'">'+(l.purpose==="rent"?"For Rent":"For Sale")+'</span>'+(l.sample?'<span class="pill sample">Sample listing</span>':"")+'</div></div>'+
+  '<dl class="spec">'+spec.map(function(r){return '<div><dt>'+esc(r[0])+'</dt><dd class="num">'+esc(r[1])+'</dd></div>'}).join("")+'</dl>'+
+  (l.desc?'<p class="desc">'+esc(l.desc)+'</p>':"")+contact;
+ hydrate($("dBody"));$("detailOv").hidden=false;
+ if(location.hash!=="#p-"+id)history.replaceState(null,"","#p-"+id);
+ $("dBody").querySelectorAll("[data-thumb]").forEach(function(b){b.onclick=function(){var i=Number(b.dataset.thumb);
+  getPhoto(photos[i]).then(function(src){if(src)$("galMain").innerHTML='<img src="'+src+'" alt="'+esc(l.title)+'">'});
+  $("dBody").querySelectorAll("[data-thumb]").forEach(function(o){o.setAttribute("aria-current",String(o===b))})}})}
+function closeOv(ov){if(ov.id==="formOv")discardForm();ov.hidden=true;if(ov.id==="detailOv"&&location.hash)history.replaceState(null,"",location.pathname+location.search)}
+function fromHash(){var h=location.hash;if(h==="#admin"){openLogin();return}if(h.indexOf("#p-")===0&&loaded)openDetail(h.slice(3))}
+
+/* ---------- admin ---------- */
+function permErr(e){return e&&e.code==="permission-denied"?"This account is not allowed to make changes. Check the admin email in Firestore rules.":"Could not save. Check your internet and try again."}
+function openLogin(){if(admin){toast("You are already logged in as admin");return}$("lErr").hidden=true;$("loginOv").hidden=false;$("lEmail").focus()}
+$("lForm").onsubmit=function(e){e.preventDefault();var b=$("lBtn");b.disabled=true;b.textContent="Logging in…";
+ auth.signInWithEmailAndPassword($("lEmail").value.trim(),$("lPass").value).then(function(){$("loginOv").hidden=true;$("lPass").value="";toast("Logged in. Admin tools are at the bottom.")})
+ .catch(function(err){var c=err&&err.code||"";$("lErr").textContent=/invalid|wrong-password|user-not-found/.test(c)?"Email or password is wrong.":c==="auth/too-many-requests"?"Too many attempts. Wait a few minutes and try again.":"Could not log in. Check your internet and try again.";$("lErr").hidden=false})
+ .finally(function(){b.disabled=false;b.textContent="Log in"})};
+
+function openForm(id){editingId=id||null;var l=id?state.listings.find(function(x){return x.id===id}):null;
+ fillSelect($("pType"),TYPES.map(function(t){return [t,t]}),l?l.type:TYPES[0]);
+ $("formTitle").textContent=l?"Edit property":"Add property";$("pErr").hidden=true;$("pPhotoMsg").textContent="";$("pPhotoMsg").className="msg";
+ (l&&l.purpose==="rent"?$("pRent"):$("pSale")).checked=true;
+ $("pTitle").value=l?l.title:"";$("pPrice").value=l?l.price:"";
+ $("pLocality").value=l?l.locality||"":"";$("pCity").value=l?l.city||"":(state.listings[0]&&state.listings[0].city)||"";
+ $("pArea").value=l&&l.area?l.area:"";$("pBeds").value=String(l?l.beds||0:2);$("pBaths").value=String(l?l.baths||0:2);
+ $("pFurn").value=l?l.furnishing||"Unfurnished":"Unfurnished";$("pStatus").value=l?l.status||"available":"available";$("pFeat").checked=!!(l&&l.featured);$("pDesc").value=l?l.desc||"":"";
+ formPhotos=l?(l.photos||[]).slice():[];newPhotos=[];removedPhotos=[];renderFormPhotos();updPriceHint();$("formOv").hidden=false;$("pTitle").focus()}
+function renderFormPhotos(){$("pPhotos").innerHTML=formPhotos.length?formPhotos.map(function(p,i){return '<div class="pi"><img data-photo="'+esc(p)+'" alt=""><button type="button" data-rm="'+i+'" aria-label="Remove photo">✕</button></div>'}).join(""):'<span class="msg">No photos yet. The first photo is used as the cover.</span>';hydrate($("pPhotos"))}
+function updPriceHint(){var v=Number($("pPrice").value);var rent=$("pRent").checked;$("pPriceHint").textContent=v?(rent?"₹"+v.toLocaleString("en-IN")+" per month":inr(v)):(rent?"Monthly rent in rupees":"Full amount, e.g. 4500000 = ₹45 Lakh")}
+function discardForm(){newPhotos.forEach(function(id){db.collection("photos").doc(id).delete().catch(function(){})});newPhotos=[]}
+
+function saveForm(e){e.preventDefault();var title=$("pTitle").value.trim(),price=Number($("pPrice").value);
+ if(!title||!price){$("pErr").textContent="Add a title and a price to save this listing.";$("pErr").hidden=false;return}
+ var data={purpose:$("pRent").checked?"rent":"sale",type:$("pType").value,title:title,price:price,locality:$("pLocality").value.trim(),city:$("pCity").value.trim(),
+  area:Number($("pArea").value)||0,beds:Number($("pBeds").value)||0,baths:Number($("pBaths").value)||0,furnishing:$("pFurn").value,status:$("pStatus").value,featured:$("pFeat").checked,desc:$("pDesc").value.trim(),photos:formPhotos.slice(),sample:false};
+ var b=$("pSave");b.disabled=true;b.textContent="Saving…";
+ var p=editingId?db.collection("listings").doc(editingId).set(data,{merge:true}):db.collection("listings").add(Object.assign(data,{created:Date.now()}));
+ p.then(function(){removedPhotos.forEach(function(id){db.collection("photos").doc(id).delete().catch(function(){})});newPhotos=[];removedPhotos=[];$("formOv").hidden=true;toast(editingId?"Listing updated":"Listing published")})
+  .catch(function(err){$("pErr").textContent=permErr(err);$("pErr").hidden=false}).finally(function(){b.disabled=false;b.textContent="Save listing"})}
+
+async function uploadFiles(files){var msg=$("pPhotoMsg");msg.className="msg";var n=0;
+ for(var i=0;i<files.length;i++){msg.textContent="Uploading "+(i+1)+" of "+files.length+"…";
+  try{var dataUrl=await compress(files[i]);var ref=await db.collection("photos").add({data:dataUrl,created:Date.now()});photoCache[ref.id]=Promise.resolve(dataUrl);formPhotos.push(ref.id);newPhotos.push(ref.id);n++;renderFormPhotos()}
+  catch(err){msg.className="msg err";msg.textContent=err&&err.code?permErr(err):"This file could not be read as a photo. Use JPG or PNG.";$("pFile").value="";return}}
+ msg.textContent=n+" photo"+(n>1?"s":"")+" added";$("pFile").value=""}
+
+function openSettings(){var s=state.settings;$("sName").value=s.name||"";$("sTag").value=s.tagline||"";$("sPhone").value=s.phone||"";$("sWa").value=s.whatsapp||"";$("sHero").value=s.hero||"";$("sAddr").value=s.address||"";$("setOv").hidden=false}
+$("sForm").onsubmit=function(e){e.preventDefault();var d={name:$("sName").value.trim()||"Property Listings",tagline:$("sTag").value.trim(),phone:$("sPhone").value.trim(),whatsapp:$("sWa").value.trim(),hero:$("sHero").value.trim(),address:$("sAddr").value.trim()};
+ db.doc("settings/main").set(d,{merge:true}).then(function(){$("setOv").hidden=true;toast("Business details saved")}).catch(function(err){toast(permErr(err))})};
+
+function seed(){var now=Date.now(),b=db.batch();[
+ {purpose:"sale",type:"Flat / Apartment",title:"Spacious 3 BHK with park view",price:7800000,locality:"Vijay Nagar",city:"Indore",area:1450,beds:3,baths:3,furnishing:"Semi-furnished",featured:true,desc:"5th floor, east facing. Covered parking, lift, 24x7 security."},
+ {purpose:"rent",type:"Flat / Apartment",title:"2 BHK ready to move, family preferred",price:16000,locality:"Scheme 54",city:"Indore",area:980,beds:2,baths:2,furnishing:"Fully furnished",featured:false,desc:"Modular kitchen, AC in master bedroom. Two months deposit."},
+ {purpose:"sale",type:"Plot",title:"East facing residential plot",price:3200000,locality:"Super Corridor",city:"Indore",area:1500,beds:0,baths:0,furnishing:"Not applicable",featured:false,desc:"30x50 plot in a gated colony. Registry ready."}
+ ].forEach(function(x,i){b.set(db.collection("listings").doc(),Object.assign(x,{status:"available",photos:[],sample:true,created:now-i*1000}))});
+ b.commit().then(function(){toast("Sample listings added. Edit or delete them anytime.")}).catch(function(err){toast(permErr(err))})}
+
+/* ---------- live data ---------- */
+db.collection("listings").onSnapshot(function(snap){state.listings=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});var first=!loaded;loaded=true;renderGrid();if(first)fromHash()},
+ function(){$("grid").innerHTML='<div class="empty"><h3>Could not load properties</h3><p>Check your internet connection and refresh the page.</p></div>'});
+db.doc("settings/main").onSnapshot(function(d){state.settings=Object.assign({},DEFAULTS,d.exists?d.data():{});renderHeader()},function(){});
+auth.onAuthStateChanged(function(u){admin=!!u;renderAll()});
+
+/* ---------- events ---------- */
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){f.purpose=b.dataset.purpose;f.budget="";setupFilters();renderGrid()}});
+$("fSearch").oninput=function(){f.q=this.value;renderGrid()};
+$("fType").onchange=function(){f.type=this.value;renderGrid()};
+$("fBhk").onchange=function(){f.bhk=this.value;renderGrid()};
+$("fBudget").onchange=function(){f.budget=this.value;renderGrid()};
+$("fSort").onchange=function(){f.sort=this.value;renderGrid()};
+$("resetBtn").onclick=function(){f={purpose:"all",q:"",type:"",bhk:"",budget:"",sort:"new"};$("fSearch").value="";$("fBhk").value="";$("fSort").value="new";setupFilters();renderGrid()};
+var pendingDel=null;
+$("grid").addEventListener("click",function(e){var a=e.target.closest("[data-act]");
+ if(a){e.stopPropagation();var id=a.dataset.id,l=state.listings.find(function(x){return x.id===id});if(!l)return;
+  if(a.dataset.act==="edit")openForm(id);
+  else if(a.dataset.act==="toggle")db.collection("listings").doc(id).update({status:l.status==="closed"?"available":"closed"}).catch(function(err){toast(permErr(err))});
+  else if(a.dataset.act==="del"){if(pendingDel===id){pendingDel=null;var b=db.batch();b.delete(db.collection("listings").doc(id));(l.photos||[]).forEach(function(p){b.delete(db.collection("photos").doc(p))});b.commit().then(function(){toast("Listing deleted")}).catch(function(err){toast(permErr(err))})}
+   else{pendingDel=id;a.textContent="Tap again to delete";setTimeout(function(){if(pendingDel===id){pendingDel=null;a.textContent="Delete"}},4000)}}
+  return}
+ var c=e.target.closest("[data-open]");if(c)openDetail(c.dataset.open)});
+$("grid").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.open)openDetail(e.target.dataset.open)});
+document.querySelectorAll(".overlay").forEach(function(ov){ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest("[data-close]"))closeOv(ov)})});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll(".overlay").forEach(function(ov){if(!ov.hidden)closeOv(ov)})});
+window.addEventListener("hashchange",fromHash);
+$("adminLink").onclick=openLogin;
+$("logoutBtn").onclick=function(){auth.signOut().then(function(){toast("Logged out")})};
+$("addBtn").onclick=function(){openForm(null)};
+$("settingsBtn").onclick=openSettings;
+$("pForm").onsubmit=saveForm;
+$("pPrice").oninput=updPriceHint;$("pSale").onchange=updPriceHint;$("pRent").onchange=updPriceHint;
+$("pFile").onchange=function(){uploadFiles(Array.prototype.slice.call(this.files))};
+$("pPhotos").addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(b){var id=formPhotos.splice(Number(b.dataset.rm),1)[0];
+ var k=newPhotos.indexOf(id);if(k>=0){newPhotos.splice(k,1);db.collection("photos").doc(id).delete().catch(function(){})}else removedPhotos.push(id);renderFormPhotos()}});
+setupFilters();renderHeader();
+})();
+</script>
+</body>
+</html>
